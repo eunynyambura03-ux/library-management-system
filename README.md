@@ -77,4 +77,18 @@ npx prisma migrate dev --name init_library_schema
 
 # 4. Run database seed script (populates 5 genres & 16+ books)
 npx prisma db seed
+
+# 5. Start the NestJS API server
+npm run start:dev
 ```
+
+---
+
+## 6. Backend API & Security
+
+- **Genres CRUD (`/genres`)**: `POST /genres`, `GET /genres`, `GET /genres/:id`, `PATCH /genres/:id`, `DELETE /genres/:id` (write operations restricted to `LIBRARIAN`).
+- **Books CRUD & Querying (`/books`)**: `GET /books` supports `genreId`, `search` (title/author), `page`, and `limit` pagination; `POST`, `PATCH`, and `DELETE` are protected by `JwtAuthGuard` and `RolesGuard` (`LIBRARIAN`).
+- **Authentication (`/auth`)**: `POST /auth/register` (bcrypt password hashing, defaults to `PATRON`) and rate-limited `POST /auth/login` (`@nestjs/throttler`) issuing JWT bearer tokens.
+- **Authenticated User Profile (`/users/profile`)**: Protected `GET /users/profile` endpoint reading `req.user` via `JwtAuthGuard`.
+- **Validation & CORS**: Global `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })` and origin-restricted CORS enabled in `api/src/main.ts`.
+- **Postman Collection**: See `docs/postman_collection.json` for ready-to-import requests covering every endpoint.

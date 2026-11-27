@@ -1,4 +1,5 @@
 import { PrismaClient, Role } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
@@ -11,11 +12,15 @@ async function main() {
   await prisma.genre.deleteMany();
   await prisma.user.deleteMany();
 
+  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD || 'Library123!';
+  const hashedPassword = await bcrypt.hash(defaultPassword, 10);
+
   // 1. Seed Users (Patrons and Librarian)
-  const librarian = await prisma.user.create({
+  await prisma.user.create({
     data: {
       email: 'librarian@libraryhub.org',
       name: 'Eleanor Vance',
+      password: hashedPassword,
       role: Role.LIBRARIAN,
     },
   });
@@ -24,6 +29,7 @@ async function main() {
     data: {
       email: 'marcus.aurelius@reader.org',
       name: 'Marcus Aurelius',
+      password: hashedPassword,
       role: Role.PATRON,
     },
   });
@@ -32,11 +38,12 @@ async function main() {
     data: {
       email: 'ada.lovelace@reader.org',
       name: 'Ada Lovelace',
+      password: hashedPassword,
       role: Role.PATRON,
     },
   });
 
-  console.log(`Seeded users: 1 Librarian, 2 Patrons`);
+  console.log('Seeded users: 1 Librarian, 2 Patrons');
 
   // 2. Seed at least 4 Genres (We seed 5 distinct genres)
   const genresData = [
@@ -66,8 +73,8 @@ async function main() {
     genresData.map((g) =>
       prisma.genre.create({
         data: g,
-      })
-    )
+      }),
+    ),
   );
 
   console.log(`Seeded ${genres.length} Genres.`);
@@ -82,8 +89,8 @@ async function main() {
       author: 'Martin Kleppmann',
       isbn: '978-1449373320',
       publishedYear: 2017,
-      copiesTotal: 4,
-      copiesAvailable: 3,
+      totalCopies: 4,
+      availableCopies: 3,
       genreId: sciTech.id,
     },
     {
@@ -91,8 +98,8 @@ async function main() {
       author: 'Harold Abelson & Gerald Jay Sussman',
       isbn: '978-0262510875',
       publishedYear: 1996,
-      copiesTotal: 3,
-      copiesAvailable: 2,
+      totalCopies: 3,
+      availableCopies: 2,
       genreId: sciTech.id,
     },
     {
@@ -100,8 +107,8 @@ async function main() {
       author: 'Robert C. Martin',
       isbn: '978-0132350884',
       publishedYear: 2008,
-      copiesTotal: 5,
-      copiesAvailable: 5,
+      totalCopies: 5,
+      availableCopies: 5,
       genreId: sciTech.id,
     },
     {
@@ -109,8 +116,8 @@ async function main() {
       author: 'David Thomas & Andrew Hunt',
       isbn: '978-0135957059',
       publishedYear: 2019,
-      copiesTotal: 4,
-      copiesAvailable: 4,
+      totalCopies: 4,
+      availableCopies: 4,
       genreId: sciTech.id,
     },
 
@@ -120,8 +127,8 @@ async function main() {
       author: 'Marcus Aurelius',
       isbn: '978-0140449334',
       publishedYear: 2006,
-      copiesTotal: 6,
-      copiesAvailable: 4,
+      totalCopies: 6,
+      availableCopies: 4,
       genreId: philosophy.id,
     },
     {
@@ -129,8 +136,8 @@ async function main() {
       author: 'Aristotle',
       isbn: '978-0199213610',
       publishedYear: 2009,
-      copiesTotal: 3,
-      copiesAvailable: 3,
+      totalCopies: 3,
+      availableCopies: 3,
       genreId: philosophy.id,
     },
     {
@@ -138,8 +145,8 @@ async function main() {
       author: 'Michael J. Sandel',
       isbn: '978-0374532505',
       publishedYear: 2010,
-      copiesTotal: 3,
-      copiesAvailable: 2,
+      totalCopies: 3,
+      availableCopies: 2,
       genreId: philosophy.id,
     },
 
@@ -149,8 +156,8 @@ async function main() {
       author: 'Gabriel García Márquez',
       isbn: '978-0060883287',
       publishedYear: 1967,
-      copiesTotal: 4,
-      copiesAvailable: 3,
+      totalCopies: 4,
+      availableCopies: 3,
       genreId: litFiction.id,
     },
     {
@@ -158,8 +165,8 @@ async function main() {
       author: 'Kazuo Ishiguro',
       isbn: '978-0679731726',
       publishedYear: 1989,
-      copiesTotal: 3,
-      copiesAvailable: 3,
+      totalCopies: 3,
+      availableCopies: 3,
       genreId: litFiction.id,
     },
     {
@@ -167,8 +174,8 @@ async function main() {
       author: 'Fyodor Dostoevsky',
       isbn: '978-0140449136',
       publishedYear: 1866,
-      copiesTotal: 4,
-      copiesAvailable: 2,
+      totalCopies: 4,
+      availableCopies: 2,
       genreId: litFiction.id,
     },
 
@@ -178,8 +185,8 @@ async function main() {
       author: 'Arthur Conan Doyle',
       isbn: '978-0141439242',
       publishedYear: 1902,
-      copiesTotal: 4,
-      copiesAvailable: 4,
+      totalCopies: 4,
+      availableCopies: 4,
       genreId: mystery.id,
     },
     {
@@ -187,8 +194,8 @@ async function main() {
       author: 'Agatha Christie',
       isbn: '978-0062073488',
       publishedYear: 1939,
-      copiesTotal: 5,
-      copiesAvailable: 3,
+      totalCopies: 5,
+      availableCopies: 3,
       genreId: mystery.id,
     },
     {
@@ -196,8 +203,8 @@ async function main() {
       author: 'Stieg Larsson',
       isbn: '978-0307949486',
       publishedYear: 2005,
-      copiesTotal: 3,
-      copiesAvailable: 2,
+      totalCopies: 3,
+      availableCopies: 2,
       genreId: mystery.id,
     },
 
@@ -207,8 +214,8 @@ async function main() {
       author: 'Frank Herbert',
       isbn: '978-0441172719',
       publishedYear: 1965,
-      copiesTotal: 6,
-      copiesAvailable: 5,
+      totalCopies: 6,
+      availableCopies: 5,
       genreId: sciFi.id,
     },
     {
@@ -216,8 +223,8 @@ async function main() {
       author: 'William Gibson',
       isbn: '978-0441569595',
       publishedYear: 1984,
-      copiesTotal: 4,
-      copiesAvailable: 4,
+      totalCopies: 4,
+      availableCopies: 4,
       genreId: sciFi.id,
     },
     {
@@ -225,8 +232,8 @@ async function main() {
       author: 'Neal Stephenson',
       isbn: '978-0553380958',
       publishedYear: 1992,
-      copiesTotal: 3,
-      copiesAvailable: 3,
+      totalCopies: 3,
+      availableCopies: 3,
       genreId: sciFi.id,
     },
   ];
@@ -235,8 +242,8 @@ async function main() {
     booksData.map((book) =>
       prisma.book.create({
         data: book,
-      })
-    )
+      }),
+    ),
   );
 
   console.log(`Seeded ${books.length} Books across 5 Genres.`);
@@ -245,26 +252,26 @@ async function main() {
   await prisma.review.createMany({
     data: [
       {
-        bookId: books[0].id, // Designing Data-Intensive Applications
-        userId: patron2.id, // Ada Lovelace
+        bookId: books[0].id,
+        userId: patron2.id,
         rating: 5,
         comment: 'The definitive masterclass on distributed systems and storage architectures!',
       },
       {
-        bookId: books[4].id, // Meditations
-        userId: patron1.id, // Marcus Aurelius
+        bookId: books[4].id,
+        userId: patron1.id,
         rating: 5,
         comment: 'Personal reflections on stoicism and steadfast reason.',
       },
       {
-        bookId: books[13].id, // Dune
-        userId: patron2.id, // Ada Lovelace
+        bookId: books[13].id,
+        userId: patron2.id,
         rating: 5,
         comment: 'Immense ecological world-building and political intrigue.',
       },
       {
-        bookId: books[7].id, // One Hundred Years of Solitude
-        userId: patron1.id, // Marcus Aurelius
+        bookId: books[7].id,
+        userId: patron1.id,
         rating: 4,
         comment: 'Spellbinding magical realism and generational tapestry.',
       },

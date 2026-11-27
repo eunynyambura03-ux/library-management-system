@@ -21,6 +21,7 @@ model User {
   id        String   @id @default(cuid())
   email     String   @unique
   name      String
+  password  String
   role      Role     @default(PATRON)
   reviews   Review[]
   createdAt DateTime @default(now())
@@ -48,9 +49,9 @@ model Book {
   author          String
   isbn            String   @unique
   publishedYear   Int?
-  copiesTotal     Int      @default(1)
-  copiesAvailable Int      @default(1)
-  
+  totalCopies     Int      @default(1)
+  availableCopies Int      @default(1)
+
   // Foreign key relation to Genre
   genreId         String
   genre           Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -71,7 +72,7 @@ model Review {
   id        String   @id @default(cuid())
   rating    Int      // 1 to 5 stars
   comment   String?
-  
+
   // Relations to Book and User
   bookId    String
   book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade, onUpdate: Cascade)
