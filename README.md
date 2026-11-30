@@ -92,3 +92,15 @@ npm run start:dev
 - **Authenticated User Profile (`/users/profile`)**: Protected `GET /users/profile` endpoint reading `req.user` via `JwtAuthGuard`.
 - **Validation & CORS**: Global `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })` and origin-restricted CORS enabled in `api/src/main.ts`.
 - **Postman Collection**: See `docs/postman_collection.json` for ready-to-import requests covering every endpoint.
+
+---
+
+## 7. Frontend Catalog & Search (`client/`)
+
+- **Routes**: `/` (`HomePage` with `BookGrid`, `SearchBar`, genre filter, and sort control) and `/books/:id` (`BookDetail` reading `id` via `useParams()`).
+- **Running locally**:
+  ```bash
+  cd client && npm install
+  npm run dev
+  ```
+- **Environment**: `client/.env` sets `VITE_API_URL=http://localhost:3000`.

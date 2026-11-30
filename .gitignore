@@ -23,3 +23,6 @@ debug.keystore.base64
 node_modules/
 api/node_modules/
 api/dist/
+client/node_modules/
+client/dist/
+!client/.env

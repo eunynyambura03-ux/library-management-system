@@ -14,6 +14,8 @@ export interface FindAllBooksParams {
   search?: string;
   page?: number;
   limit?: number;
+  sortBy?: string;
+  sortOrder?: string;
 }
 
 @Injectable()
@@ -76,12 +78,16 @@ export class BooksService {
       ];
     }
 
+    const sortField = params.sortBy === 'author' ? 'author' : 'title';
+    const sortDirection: Prisma.SortOrder = params.sortOrder === 'desc' ? 'desc' : 'asc';
+    const orderBy: Prisma.BookOrderByWithRelationInput = { [sortField]: sortDirection };
+
     const [books, total] = await Promise.all([
       this.prisma.book.findMany({
         where,
         skip,
         take,
-        orderBy: { title: 'asc' },
+        orderBy,
         include: {
           genre: true,
         },
