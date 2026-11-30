@@ -95,9 +95,14 @@ npm run start:dev
 
 ---
 
-## 7. Frontend Catalog & Search (`client/`)
+## 7. Frontend Catalog, Auth & Space Booking (`client/`)
 
-- **Routes**: `/` (`HomePage` with `BookGrid`, `SearchBar`, genre filter, and sort control) and `/books/:id` (`BookDetail` reading `id` via `useParams()`).
+- **Routes**:
+  - `/` (`HomePage` with `BookGrid`, `SearchBar`, genre filter, and sort control)
+  - `/books/:id` (`BookDetail` reading `id` via `useParams()`)
+  - `/login` (`LoginPage`) and `/register` (`RegisterPage`) wired to `/auth/login` and `/auth/register`, storing the JWT and merging any guest `localStorage` reading list on login
+  - `/reading-list` (`ReadingListPage` powered by `ReadingListContext` reducer: `ADD_BOOK`, `REMOVE_BOOK`, `CLEAR_LIST`, `MERGE_GUEST_LIST`)
+  - `/borrow` and `/spaces/book` (`ProtectedRoute` guarding borrow checkout and `SpaceBookingPage` with space dropdown, date, start time, and end time inputs)
 - **Running locally**:
   ```bash
   cd client && npm install

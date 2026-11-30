@@ -2,17 +2,21 @@ import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  BookmarkCheck,
+  BookmarkPlus,
   BookOpen,
   CheckCircle2,
   Clock,
   Star,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { addBook, removeBook, isInReadingList } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -103,6 +107,7 @@ export default function BookDetail() {
   const totalCopies = book.totalCopies ?? book.copiesTotal ?? 0;
   const isAvailable = availableCopies > 0;
   const reviews = Array.isArray(book.reviews) ? book.reviews : [];
+  const saved = isInReadingList(book.id);
 
   return (
     <div>
@@ -111,14 +116,25 @@ export default function BookDetail() {
       </Link>
 
       <article className="detail-card">
-        <header className="detail-banner">
-          <span className="hero-eyebrow">
-            <BookOpen size={14} /> {book.genre?.name || 'General Collection'}
-          </span>
-          <h1 className="font-display" style={{ margin: '0.85rem 0 0.35rem', fontSize: '2rem' }}>
-            {book.title}
-          </h1>
-          <p style={{ margin: 0, color: '#cbd5e1', fontSize: '1.08rem' }}>by {book.author}</p>
+        <header className="detail-banner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <span className="hero-eyebrow">
+              <BookOpen size={14} /> {book.genre?.name || 'General Collection'}
+            </span>
+            <h1 className="font-display" style={{ margin: '0.85rem 0 0.35rem', fontSize: '2rem' }}>
+              {book.title}
+            </h1>
+            <p style={{ margin: 0, color: '#cbd5e1', fontSize: '1.08rem' }}>by {book.author}</p>
+          </div>
+
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => (saved ? removeBook(book.id) : addBook(book))}
+          >
+            {saved ? <BookmarkCheck size={16} /> : <BookmarkPlus size={16} />}
+            {saved ? 'Remove from Reading List' : 'Add to Reading List'}
+          </button>
         </header>
 
         <div className="detail-body">

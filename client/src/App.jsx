@@ -1,31 +1,49 @@
-import { BookOpen } from 'lucide-react';
-import { Link, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
+import Navbar from './components/Navbar.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { ReadingListProvider } from './context/ReadingListContext.jsx';
 import BookDetail from './pages/BookDetail.jsx';
 import HomePage from './pages/HomePage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import ReadingListPage from './pages/ReadingListPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
+import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
 
 export default function App() {
   return (
-    <div className="app-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Link to="/" className="brand" aria-label="Library Hub Home">
-            <span className="brand-mark">
-              <BookOpen size={20} />
-            </span>
-            <div>
-              <p className="brand-title font-display">Library Hub</p>
-              <p className="brand-sub">Catalog &amp; Discovery Portal</p>
-            </div>
-          </Link>
-        </div>
-      </header>
+    <AuthProvider>
+      <ReadingListProvider>
+        <div className="app-shell">
+          <Navbar />
 
-      <main className="page-container">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/books/:id" element={<BookDetail />} />
-        </Routes>
-      </main>
-    </div>
+          <main className="page-container">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/books/:id" element={<BookDetail />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/reading-list" element={<ReadingListPage />} />
+              <Route
+                path="/borrow"
+                element={
+                  <ProtectedRoute>
+                    <ReadingListPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/spaces/book"
+                element={
+                  <ProtectedRoute>
+                    <SpaceBookingPage />
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          </main>
+        </div>
+      </ReadingListProvider>
+    </AuthProvider>
   );
 }
