@@ -805,3 +805,79 @@ a {
   margin-bottom: 1rem;
   border-bottom: 1px solid var(--surface-muted);
 }
+
+/* Status Pills & Admin Console */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-row-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.05rem 1.15rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.admin-row-info {
+  flex: 1 1 320px;
+}
+
+.admin-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.status-pending {
+  background: var(--amber-soft);
+  color: #92400e;
+}
+
+.status-approved,
+.status-confirmed {
+  background: var(--emerald-soft);
+  color: #065f46;
+}
+
+.status-returned {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.status-overdue,
+.status-rejected,
+.status-cancelled {
+  background: var(--crimson-soft);
+  color: #991b1b;
+}
+
+.fine-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--crimson-soft);
+  color: #991b1b;
+}

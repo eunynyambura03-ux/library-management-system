@@ -88,24 +88,35 @@ npm run start:dev
 
 - **Genres CRUD (`/genres`)**: `POST /genres`, `GET /genres`, `GET /genres/:id`, `PATCH /genres/:id`, `DELETE /genres/:id` (write operations restricted to `LIBRARIAN`).
 - **Books CRUD & Querying (`/books`)**: `GET /books` supports `genreId`, `search` (title/author), `page`, and `limit` pagination; `POST`, `PATCH`, and `DELETE` are protected by `JwtAuthGuard` and `RolesGuard` (`LIBRARIAN`).
+- **Borrow Requests & Fines (`/borrow-requests`)**:
+  - `POST /borrow-requests`: Authenticated endpoint creating transactional borrow request(s) from a `bookId` or `bookIds[]` reading list.
+  - `GET /borrow-requests` & `GET /borrow-requests/admin`: Patron personal borrow history and librarian-only circulation queue.
+  - `PATCH /borrow-requests/:id` (`LIBRARIAN` only): Updates status (`APPROVED`, `RETURNED`, `OVERDUE`, `REJECTED`), adjusts available book copies transactionally, and computes overdue fines via `calculateFine(dueDate, returnDate, ratePerDay)` in `api/src/borrow-requests/fine-calculator.ts`.
+- **Space Bookings (`/bookings`)**:
+  - `GET /bookings/spaces`: Lists available study spaces.
+  - `POST /bookings`: Authenticated endpoint running a Prisma `findFirst` time-overlap check before creating a reservation, throwing `409 ConflictException` on conflicting slots.
+  - `GET /bookings`, `GET /bookings/admin`, `PATCH /bookings/:id/cancel`, and `PATCH /bookings/:id/status` (`LIBRARIAN` only for admin list and status overrides).
 - **Authentication (`/auth`)**: `POST /auth/register` (bcrypt password hashing, defaults to `PATRON`) and rate-limited `POST /auth/login` (`@nestjs/throttler`) issuing JWT bearer tokens.
 - **Authenticated User Profile (`/users/profile`)**: Protected `GET /users/profile` endpoint reading `req.user` via `JwtAuthGuard`.
 - **Validation & CORS**: Global `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })` and origin-restricted CORS enabled in `api/src/main.ts`.
+- **Unit Tests**: Run `cd api && npm test` to execute Jest unit tests (`api/src/borrow-requests/fine-calculator.spec.ts`).
 - **Postman Collection**: See `docs/postman_collection.json` for ready-to-import requests covering every endpoint.
 
 ---
 
-## 7. Frontend Catalog, Auth & Space Booking (`client/`)
+## 7. Frontend Catalog, Auth, Space Booking & Admin UI (`client/`)
 
 - **Routes**:
   - `/` (`HomePage` with `BookGrid`, `SearchBar`, genre filter, and sort control)
   - `/books/:id` (`BookDetail` reading `id` via `useParams()`)
   - `/login` (`LoginPage`) and `/register` (`RegisterPage`) wired to `/auth/login` and `/auth/register`, storing the JWT and merging any guest `localStorage` reading list on login
-  - `/reading-list` (`ReadingListPage` powered by `ReadingListContext` reducer: `ADD_BOOK`, `REMOVE_BOOK`, `CLEAR_LIST`, `MERGE_GUEST_LIST`)
-  - `/borrow` and `/spaces/book` (`ProtectedRoute` guarding borrow checkout and `SpaceBookingPage` with space dropdown, date, start time, and end time inputs)
+  - `/reading-list` (`ReadingListPage` powered by `ReadingListContext` reducer: `ADD_BOOK`, `REMOVE_BOOK`, `CLEAR_LIST`, `MERGE_GUEST_LIST`, submitting borrow requests to `POST /borrow-requests`)
+  - `/borrow` and `/spaces/book` (`ProtectedRoute` guarding borrow checkout and `SpaceBookingPage` wired to `GET /bookings/spaces`, `POST /bookings`, and `PATCH /bookings/:id/cancel`)
+  - `/admin` (`ProtectedRoute` + `AdminDashboardPage` for `LIBRARIAN` accounts to approve/return borrow requests with fine calculation and manage space bookings)
 - **Running locally**:
   ```bash
   cd client && npm install
   npm run dev
   ```
 - **Environment**: `client/.env` sets `VITE_API_URL=http://localhost:3000`.
+

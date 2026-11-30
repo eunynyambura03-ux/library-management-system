@@ -7,9 +7,12 @@ async function main() {
   console.log('Seeding Library Management System database...');
 
   // Clean existing records in reverse dependency order
+  await prisma.booking.deleteMany();
+  await prisma.borrowRequest.deleteMany();
   await prisma.review.deleteMany();
   await prisma.book.deleteMany();
   await prisma.genre.deleteMany();
+  await prisma.space.deleteMany();
   await prisma.user.deleteMany();
 
   const defaultPassword = process.env.SEED_DEFAULT_PASSWORD || 'Library123!';
@@ -248,7 +251,7 @@ async function main() {
 
   console.log(`Seeded ${books.length} Books across 5 Genres.`);
 
-  // 4. Seed Reviews (Stretch task)
+  // 4. Seed Reviews
   await prisma.review.createMany({
     data: [
       {
@@ -279,6 +282,96 @@ async function main() {
   });
 
   console.log('Seeded initial reviews.');
+
+  // 5. Seed Study Spaces
+  const spacesData = [
+    {
+      name: 'Quiet Reading Room A',
+      capacity: 12,
+      location: '2nd Floor, North Wing',
+      description: 'Silent individual study desks with natural daylight and power outlets.',
+    },
+    {
+      name: 'Collaborative Study Pod 1',
+      capacity: 4,
+      location: '1st Floor, Commons',
+      description: 'Glass-walled group room with whiteboard and display screen.',
+    },
+    {
+      name: 'Collaborative Study Pod 2',
+      capacity: 6,
+      location: '1st Floor, Commons',
+      description: 'Medium team room suited for project reviews and study groups.',
+    },
+    {
+      name: 'Multimedia & Archive Lab',
+      capacity: 8,
+      location: 'Lower Level, Suite B',
+      description: 'Workstations for digital media, microfilm, and archive research.',
+    },
+    {
+      name: 'Faculty Seminar Room',
+      capacity: 16,
+      location: '3rd Floor, East Wing',
+      description: 'Conference table and projection setup for workshops and seminars.',
+    },
+  ];
+
+  const spaces = await Promise.all(
+    spacesData.map((space) =>
+      prisma.space.upsert({
+        where: { name: space.name },
+        update: space,
+        create: space,
+      }),
+    ),
+  );
+
+  console.log(`Seeded ${spaces.length} Study Spaces.`);
+
+  // 6. Seed Sample Borrow Requests
+  const now = new Date();
+  const inFourteenDays = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+  const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
+
+  await prisma.borrowRequest.createMany({
+    data: [
+      {
+        userId: patron1.id,
+        bookId: books[4].id,
+        status: 'APPROVED',
+        dueDate: threeDaysAgo,
+        notes: 'Stoic philosophy seminar reference',
+      },
+      {
+        userId: patron2.id,
+        bookId: books[0].id,
+        status: 'PENDING',
+        dueDate: inFourteenDays,
+        notes: 'Requested from reading list',
+      },
+    ],
+  });
+
+  // 7. Seed Sample Space Booking
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const bookingDate = new Date(Date.UTC(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth(), tomorrow.getUTCDate()));
+  const startTime = new Date(Date.UTC(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth(), tomorrow.getUTCDate(), 10, 0, 0));
+  const endTime = new Date(Date.UTC(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth(), tomorrow.getUTCDate(), 12, 0, 0));
+
+  await prisma.booking.create({
+    data: {
+      userId: patron2.id,
+      spaceId: spaces[1].id,
+      date: bookingDate,
+      startTime,
+      endTime,
+      status: 'CONFIRMED',
+      notes: 'Algorithm design review session',
+    },
+  });
+
+  console.log('Seeded initial borrow requests and space booking.');
   console.log('Database seeding completed successfully.');
 }
 

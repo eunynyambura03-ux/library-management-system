@@ -16,16 +16,34 @@ enum Role {
   LIBRARIAN
 }
 
+/// Lifecycle states for book borrow requests
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  RETURNED
+  REJECTED
+  OVERDUE
+}
+
+/// Lifecycle states for library study space reservations
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  PENDING
+}
+
 /// User entity representing registered library patrons and staff librarians
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  password  String
-  role      Role     @default(PATRON)
-  reviews   Review[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String          @id @default(cuid())
+  email          String          @unique
+  name           String
+  password       String
+  role           Role            @default(PATRON)
+  reviews        Review[]
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@map("users")
 }
@@ -44,36 +62,36 @@ model Genre {
 
 /// Book catalog item referencing a parent Genre via foreign key relation
 model Book {
-  id              String   @id @default(cuid())
+  id              String          @id @default(cuid())
   title           String
   author          String
-  isbn            String   @unique
+  isbn            String          @unique
   publishedYear   Int?
-  totalCopies     Int      @default(1)
-  availableCopies Int      @default(1)
+  totalCopies     Int             @default(1)
+  availableCopies Int             @default(1)
 
   // Foreign key relation to Genre
   genreId         String
-  genre           Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  genre           Genre           @relation(fields: [genreId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  // Extra relation: Reviews (Stretch task)
+  // Relations
   reviews         Review[]
+  borrowRequests  BorrowRequest[]
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
   @@index([genreId])
   @@index([author])
   @@map("books")
 }
 
-/// Review entity connecting patrons with books (Stretch Task)
+/// Review entity connecting patrons with books
 model Review {
   id        String   @id @default(cuid())
   rating    Int      // 1 to 5 stars
   comment   String?
 
-  // Relations to Book and User
   bookId    String
   book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
@@ -83,8 +101,70 @@ model Review {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([bookId, userId]) // Enforce one review per user per book
+  @@unique([bookId, userId])
   @@index([bookId])
   @@index([userId])
   @@map("reviews")
+}
+
+/// Borrow request tracking book loans, due dates, returns, and late fines
+model BorrowRequest {
+  id          String       @id @default(cuid())
+  status      BorrowStatus @default(PENDING)
+  requestedAt DateTime     @default(now())
+  dueDate     DateTime?
+  returnedAt  DateTime?
+  fineAmount  Float        @default(0)
+  notes       String?
+
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  bookId      String
+  book        Book         @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([bookId])
+  @@index([status])
+  @@map("borrow_requests")
+}
+
+/// Study spaces and reading rooms available for patron reservation
+model Space {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  capacity    Int       @default(4)
+  location    String?
+  description String?
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("spaces")
+}
+
+/// Space booking reservations with conflict detection on overlapping time slots
+model Booking {
+  id        String        @id @default(cuid())
+  date      DateTime
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(CONFIRMED)
+  notes     String?
+
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  spaceId   String
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([spaceId, startTime, endTime])
+  @@index([userId])
+  @@map("bookings")
 }

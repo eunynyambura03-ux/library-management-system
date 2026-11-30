@@ -1,4 +1,12 @@
-import { Bookmark, BookOpen, CalendarClock, LogIn, LogOut, UserCheck } from 'lucide-react';
+import {
+  Bookmark,
+  BookOpen,
+  CalendarClock,
+  LogIn,
+  LogOut,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useReadingList } from '../context/ReadingListContext.jsx';
@@ -52,6 +60,15 @@ export default function Navbar() {
               {readingList.length}
             </span>
           </NavLink>
+
+          {isAuthenticated && user?.role === 'LIBRARIAN' && (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              <ShieldCheck size={16} /> Admin
+            </NavLink>
+          )}
 
           {isAuthenticated ? (
             <div className="nav-auth-group">
